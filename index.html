@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MusicLab: tempo match, song finder and melody extractor</title>
+<meta name="description" content="Browser-based music tools: match one song's tempo to another, find the closest song in your own library, and extract a melody as a synth line. Audio never leaves your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%9A%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class='wrap'>
+<div class='tabs' role='tablist'><button class='tab' role='tab' id='t-tempo'>Tempo Match</button><button class='tab' role='tab' id='t-detect'>Music Detection</button><button class='tab' role='tab' id='t-melody'>Melody Extraction</button></div>
+<section id='tab-tempo'>
+<h1>Match a song’s tempo to another</h1>
+<p class="sub">Add a reference song and a target song. The target is retimed to the reference’s BPM, and everything runs in your browser, so your files stay on your device.</p>
+<div class="cards" id="cards"></div>
+<div class="go">
+ <label>BPM detection <select id="tm"></select></label>
+ <label>Retiming <select id="mode"><option value="wsola">Keep pitch (time-stretch)</option><option value="resample">Change pitch (speed up or slow down)</option></select></label>
+ <label>Format <select id="fmt"></select></label>
+ <button id="run" disabled>Match tempo</button>
+ <progress id="pg" max="1" value="0" hidden></progress>
+</div>
+<div class="res" id="res" hidden>
+ <div class="big" id="sum"></div>
+ <p class="hint" id="warn"></p>
+ <audio id="out" controls></audio><br>
+ <a class="dl" id="dl">Download retimed audio</a>
+</div>
+<p class="hint">Detection assumes a fairly steady tempo. If it lands on the wrong speed, switch the detection method, use ½ or ×2, or type the BPM yourself.</p>
+</section>
+<section id='tab-detect' hidden>
+<h1>Find the closest song</h1>
+<p class='sub'>Record a few seconds of music, or import a clip. The page compares it with the songs in your library by melody, harmony, timbre and percussion. It can only match songs you add here, because a page like this can’t search the internet.</p>
+<div class='cards'>
+ <section class='card' style='--c:var(--ref)'><h2>Song library<small>Fingerprints stay in this browser</small></h2>
+  <label class='drop'><input type='file' id='libf' accept='audio/*,.mp3,.wav' multiple><span>Add songs to compare against</span></label>
+  <div class='st' id='libst'></div><ul id='libl'></ul></section>
+ <section class='card' style='--c:var(--tgt)'><h2>Your clip<small>5 to 30 seconds works best</small></h2>
+  <button id='rec'>● Record</button>
+  <label class='drop'><input type='file' id='qf' accept='audio/*,.mp3,.wav'><span>Or import an audio clip</span></label>
+  <div class='st' id='qst'></div><audio id='qa' controls hidden></audio></section>
+</div>
+<div class='go'><label>Ranking <select id='rk'><option value='classic'>Classic (all four aspects equal)</option><option value='focus'>Melody and harmony focus</option></select></label></div>
+<div class='res' id='dres' hidden></div>
+</section>
+<section id='tab-melody' hidden>
+<h1>Pull out the melody</h1>
+<p class='sub'>Add any song or recording. The page tracks the most prominent pitch line and replays it as a single synth voice. It is an estimate, so a busy mix can lead it to follow a bass line or harmony instead of the tune.</p>
+<div class='cards'>
+ <section class='card' style='--c:var(--ref)'><h2>Audio<small>Any song or clip</small></h2>
+  <label class='drop'><input type='file' id='mf' accept='audio/*,.mp3,.wav'><span>Drop an audio file or choose one</span></label>
+  <div class='st' id='mst'></div>
+  <div id='minfo' hidden><div class='nm' id='mnm'></div><audio id='moa' controls></audio></div></section>
+ <section class='card' style='--c:var(--tgt)'><h2>Settings</h2>
+  <label class='opt'>Register <select id='mrange'><option value='mid'>Mid (150 to 900 Hz)</option><option value='low'>Low (80 to 400 Hz)</option><option value='high'>High (300 to 1600 Hz)</option></select></label>
+  <label class='opt'>Instrument <select id='mwave'><option value='lead'>Synthwave lead</option><option value='saw'>Saw</option><option value='square'>Square</option><option value='triangle'>Triangle</option><option value='sine'>Sine</option></select></label>
+  <label class='opt'>Sensitivity <input type='range' id='msens' min='0' max='1' step='0.05' value='0.5'></label>
+  <label class='opt'>Snap to notes <input type='checkbox' id='msnap' checked></label>
+  <label class='opt'>Format <select id='mfmt'></select></label>
+  <button id='mrun' disabled style='margin-top:6px;font-weight:600'>Extract melody</button>
+  <progress id='mpg' max='1' value='0' hidden style='margin-top:10px'></progress></section>
+</div>
+<div class='res' id='mres' hidden>
+ <canvas id='roll' width='720' height='150' style='width:100%;height:auto'></canvas>
+ <p class='hint' id='mstat'></p>
+ <audio id='mout' controls></audio><br>
+ <a class='dl' id='mdl'>Download melody</a>
+</div>
+</section>
+<p class='hint'>Everything runs in your browser and your audio is never uploaded. MP3 export uses the bundled lamejs encoder.</p>
+</div>
+<noscript><p style="padding:16px">This page needs JavaScript to analyse audio in your browser.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
